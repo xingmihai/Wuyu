@@ -210,8 +210,8 @@ jobs:
       - name: Upload Zygisk module
         uses: actions/upload-artifact@v7
         with:
-          name: wekit-zygisk
-          path: wekit-zygisk/release/*.zip
+          name: wuyu-zygisk
+          path: wuyu-zygisk/release/*.zip
           if-no-files-found: error
 
   release-ci:
@@ -238,7 +238,7 @@ jobs:
         if: ${{ needs.build_zygisk.result == 'success' }}
         uses: actions/download-artifact@v8
         with:
-          name: wekit-zygisk
+          name: wuyu-zygisk
           path: artifacts
 
       - name: Delete existing CI release (if exists)
@@ -309,7 +309,7 @@ jobs:
         if: ${{ needs.build_zygisk.result == 'success' }}
         uses: actions/download-artifact@v8
         with:
-          name: wekit-zygisk
+          name: wuyu-zygisk
           path: artifacts
 
       - name: Wait for Telegram API

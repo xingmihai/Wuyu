@@ -89,7 +89,7 @@ object PredictiveBackGestures : ClickableFeature() {
             .firstConstructor()
             .hookAfter {
                 val info = thisObject as ActivityInfo
-                if (!info.name.startsWith(PackageNames.MODULE)) return@hookAfter
+                if (!info.name.startsWith(PackageNames.MODULE_ORIG)) return@hookAfter
                 applyFlag(info)
             }
 
@@ -100,7 +100,7 @@ object PredictiveBackGestures : ClickableFeature() {
                 val infoField =
                     record.reflekt().firstField { name = "activityInfo" }
                 val info = infoField.get() as ActivityInfo
-                if (!info.name.startsWith(PackageNames.MODULE)) return@hookBefore
+                if (!info.name.startsWith(PackageNames.MODULE_ORIG)) return@hookBefore
                 applyFlag(info)
             }
 

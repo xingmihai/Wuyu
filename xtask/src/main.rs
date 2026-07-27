@@ -67,9 +67,10 @@ static ABI_TABLE: &[AbiSpec] = &[
 /// ABIs included in the universal APK (the default build targets).
 static RELEASE_ABIS: &[&str] = &["arm64-v8a", "armeabi-v7a"];
 
-const ZYGISK_CARGO_PACKAGE: &str = "wekit-zygisk";
-const ZYGISK_MODULE_ID: &str = "wekit_zygisk";
-const ZYGISK_MODULE_NAME: &str = "WeKit";
+const ZYGISK_CARGO_PACKAGE: &str = "wuyu-zygisk";
+const ZYGISK_MODULE_ID: &str = "wuyu-zygisk";
+const ZYGISK_LIBRARY_NAME: &str = "wuyu_zygisk";
+const ZYGISK_MODULE_NAME: &str = "Wuyu";
 
 struct ZygiskAbiSpec {
     android_name: &'static str,
@@ -95,7 +96,7 @@ static ZYGISK_ABIS: &[ZygiskAbiSpec] = &[
 #[derive(Parser)]
 #[command(
     name = "cargo xtask",
-    about = "WeKit build automation",
+    about = "Wuyu build automation",
     long_about = None,
     disable_help_subcommand = true,
 )]
@@ -264,7 +265,7 @@ struct ZygiskBuildArgs {
     #[arg(long)]
     skip_apk_build: bool,
 
-    /// Also write an unstripped native-symbol ZIP under wekit-zygisk/symbols/.
+    /// Also write an unstripped native-symbol ZIP under wuyu-zygisk/symbols/.
     #[arg(long)]
     save_symbols: bool,
 }
@@ -336,7 +337,7 @@ fn print_banner() {
     | |/ |/ /  __/ /| |/ / /_
     |__/|__/\___/_/ |_/_/\__/
 
-[WeKit] WeChat, now with superpowers
+[Wuyu] WeChat, now with superpowers
 "#
     );
 }
@@ -370,7 +371,7 @@ fn workspace_root() -> PathBuf {
         }
         dir = dir
             .parent()
-            .unwrap_or_else(|| panic!("workspace root not found; run from inside the WeKit repo"))
+            .unwrap_or_else(|| panic!("workspace root not found; run from inside the Wuyu repo"))
             .to_owned();
     }
 }
@@ -384,7 +385,7 @@ fn jni_libs_dir(root: &Path) -> PathBuf {
 }
 
 fn zygisk_dir(root: &Path) -> PathBuf {
-    root.join("wekit-zygisk")
+    root.join("wuyu-zygisk")
 }
 
 // ── ABI resolution ─────────────────────────────────────────────────────────────
@@ -573,7 +574,7 @@ fn task_configure() -> Result<()> {
         .with_context(|| format!("failed to write {}", config_path.display()))?;
     println!("configure: wrote {}", config_path.display());
 
-    // Write for wekit-zygisk (same linker config + extra linker flags for symbol visibility)
+    // Write for wuyu-zygisk (same linker config + extra linker flags for symbol visibility)
     let zygisk_config_path = zygisk_dir(&root).join("native/.cargo/config.toml");
     fs::create_dir_all(zygisk_config_path.parent().unwrap())?;
     fs::write(&zygisk_config_path, &out)
@@ -848,13 +849,13 @@ fn build_zygisk_native_rust(
         .join("target")
         .join(cargo_triple)
         .join(profile_dir)
-        .join(format!("lib{ZYGISK_MODULE_ID}.so"));
+        .join(format!("lib{ZYGISK_LIBRARY_NAME}.so"));
 
     let sym_dir = zygisk_symbols_dir(root, profile, abi);
     remove_dir_if_exists(&sym_dir)?;
     if save_symbols {
         fs::create_dir_all(&sym_dir)?;
-        let sym_so = sym_dir.join(format!("lib{ZYGISK_MODULE_ID}.so"));
+        let sym_so = sym_dir.join(format!("lib{ZYGISK_LIBRARY_NAME}.so"));
         fs::copy(&src_so, &sym_so)
             .with_context(|| format!("copy unstripped: {}", src_so.display()))?;
     }
@@ -863,7 +864,7 @@ fn build_zygisk_native_rust(
     let out_dir = zygisk_native_output_dir(root, profile, abi);
     remove_dir_if_exists(&out_dir)?;
     fs::create_dir_all(&out_dir)?;
-    let out_so = out_dir.join(format!("lib{ZYGISK_MODULE_ID}.so"));
+    let out_so = out_dir.join(format!("lib{ZYGISK_LIBRARY_NAME}.so"));
     fs::copy(&src_so, &out_so)?;
 
     let strip = ndk_dir
@@ -971,7 +972,7 @@ fn resolve_zygisk_payload_apk(
     let candidates = if let Some(path) = provided {
         vec![
             path.canonicalize()
-                .with_context(|| format!("WeKit APK does not exist: {}", path.display()))?,
+                .with_context(|| format!("Wuyu APK does not exist: {}", path.display()))?,
         ]
     } else {
         let output_dir = root.join("app/build/outputs/apk");
@@ -996,7 +997,7 @@ fn resolve_zygisk_payload_apk(
     let mut resolved: Option<(bool, std::time::SystemTime, PathBuf)> = None;
     for candidate in candidates {
         if !candidate.is_file() {
-            bail!("WeKit APK does not exist: {}", candidate.display());
+            bail!("Wuyu APK does not exist: {}", candidate.display());
         }
         let abis = apk_abis(&candidate)?;
         if !ZYGISK_ABIS
@@ -1028,7 +1029,7 @@ fn resolve_zygisk_payload_apk(
             "app/build/outputs/apk"
         };
         format!(
-            "no universal WeKit APK containing {} found in {source}",
+            "no universal Wuyu APK containing {} found in {source}",
             ZYGISK_ABIS
                 .iter()
                 .map(|abi| abi.android_name)
@@ -1301,7 +1302,7 @@ fn package_zygisk_module(
     )?;
     let script_variables = [
         ("DEBUG", (profile.name() == "debug").to_string()),
-        ("SONAME", ZYGISK_MODULE_ID.to_owned()),
+        ("SONAME", ZYGISK_LIBRARY_NAME.to_owned()),
         (
             "SUPPORTED_ABIS",
             ZYGISK_ABIS
@@ -1366,7 +1367,7 @@ fn latest_zygisk_zip(root: &Path, profile: ZygiskBuildProfile) -> Result<PathBuf
             path.is_file()
                 && path
                     .file_name()
-                    .is_some_and(|name| name.to_string_lossy().starts_with("WeKit-"))
+                    .is_some_and(|name| name.to_string_lossy().starts_with("Wuyu-"))
                 && path
                     .file_name()
                     .is_some_and(|name| name.to_string_lossy().ends_with(&suffix))
@@ -1411,7 +1412,7 @@ fn install_zygisk_zip(
         .and_then(|name| name.to_str())
         .context("Zygisk ZIP name must be UTF-8")?;
     let remote_zip = format!("/data/local/tmp/{zip_name}");
-    let remote_script = "/data/local/tmp/install_wekit_zygisk.sh";
+    let remote_script = "/data/local/tmp/install_wuyu_zygisk.sh";
     let script = zygisk_dir(root).join("scripts/install_module.sh");
     run_adb(
         root,

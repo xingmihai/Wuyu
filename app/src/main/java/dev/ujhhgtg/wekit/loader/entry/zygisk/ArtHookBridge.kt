@@ -227,7 +227,7 @@ class ArtHookBridge : IHookBridge {
         }
 
         val suffix = java.lang.Long.toHexString(bridgeCounter.incrementAndGet())
-        val fqn = $$"$${PackageNames.MODULE}.loader.entry.zygisk.WkBr$$$suffix"
+        val fqn = $$"$${PackageNames.MODULE_ORIG}.loader.entry.zygisk.WkBr$$$suffix"
         val descriptor = "L${fqn.replace('.', '/')};"
 
         val dm = DexMaker()

@@ -261,7 +261,7 @@ object WeChatMessageContextMenuApi : ApiFeature(), IResolveDex {
                 if (MergeChatMessageContextMenuItems.isEnabled) {
                     // collapse everything into a single "WeKit" entry backed by a Compose dialog
                     if (applicableItems.isNotEmpty()) {
-                        addMenuItem.invoke(MERGED_MENU_ITEM_ID, "WeKit", ExtensionIcon)
+                        addMenuItem.invoke(MERGED_MENU_ITEM_ID, "Wuyu", ExtensionIcon)
                     }
                 } else {
                     for (item in applicableItems) {
@@ -339,7 +339,7 @@ object WeChatMessageContextMenuApi : ApiFeature(), IResolveDex {
                     }
 
                 // collapse everything into a single "WeKit" entry backed by a Compose dialog
-                addMenuItem.invoke(MERGED_MENU_ITEM_ID, "WeKit", ExtensionIcon)
+                addMenuItem.invoke(MERGED_MENU_ITEM_ID, "Wuyu", ExtensionIcon)
             } catch (ex: Throwable) {
                 WeLogger.e(
                     TAG,
@@ -381,7 +381,7 @@ object WeChatMessageContextMenuApi : ApiFeature(), IResolveDex {
     ) {
         showComposeDialog(view.context) {
             AlertDialogContent(
-                title = { Text("WeKit") },
+                title = { Text("Wuyu") },
                 text = {
                     LazyColumn(
                         Modifier
@@ -458,13 +458,13 @@ object WeChatMessageContextMenuApi : ApiFeature(), IResolveDex {
         }
 
         if (adaptedRows.isEmpty() && autoRows.isEmpty()) {
-            showToast("没有可用于所选消息的 WeKit 菜单项")
+            showToast("没有可用于所选消息的 Wuyu 菜单项")
             return
         }
 
         showComposeDialog(view.context) {
             AlertDialogContent(
-                title = { Text("WeKit (${msgInfos.size} 条消息)") },
+                title = { Text("Wuyu (${msgInfos.size} 条消息)") },
                 text = {
                     LazyColumn(
                         Modifier

@@ -38,7 +38,7 @@ android {
     val gitHash = getGitHash()
 
     defaultConfig {
-        applicationId = libs.versions.namespace.get()
+        applicationId = libs.versions.applicationId.get()
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = commitCount
@@ -50,7 +50,7 @@ android {
         }
 
         buildConfigField("String", "COMMIT_HASH", "\"${gitHash}\"")
-        buildConfigField("String", "TAG", "\"WeKit\"")
+        buildConfigField("String", "TAG", "\"Wuyu\"")
         buildConfigField("long", "BUILD_TIMESTAMP", "${System.currentTimeMillis()}L")
     }
 

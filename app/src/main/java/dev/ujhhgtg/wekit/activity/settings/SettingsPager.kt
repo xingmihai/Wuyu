@@ -289,7 +289,7 @@ fun SettingsPager(onOpenLicense: () -> Unit) {
                 )
                 PrefArrow(
                     title = "GitHub",
-                    summary = "Ujhhgtg/WeKit",
+                    summary = "Wuyu",
                     icon = GitHubIcon,
                     onClick = { "https://github.com/Ujhhgtg/WeKit".toUri().openInSystem(context, true) })
                 PrefArrow(

@@ -1,7 +1,7 @@
 #!/system/bin/sh
 
 # Persistent selection state intentionally lives outside the module directory.
-# Module upgrades replace /data/adb/modules/wekit_zygisk, while this file must retain
+# Module upgrades replace /data/adb/modules/wuyu-zygisk, while this file must retain
 # the user's per-Android-user choices across upgrades.
 STATE_DIR=/data/adb/wekit_zygisk
 TARGETS_FILE=$STATE_DIR/injection-targets.tsv
@@ -233,7 +233,7 @@ list_installed_packages_for_user() {
 }
 
 write_default_header() {
-  printf '%s\n' '# WeKit Zygisk injection targets v1'
+  printf '%s\n' '# Wuyu Zygisk injection targets v1'
   printf '%s\n' '# userId<TAB>packageName<TAB>enabled'
 }
 
@@ -432,7 +432,7 @@ set_enabled() {
   enabled=$3
   is_valid_user_id "$user_id" && is_valid_package "$package_name" || return 2
   if ! is_wechat_package "$package_name"; then
-    echo "WeKit Zygisk supports only packages matching $TARGET_PACKAGE_PREFIX*" >&2
+    echo "Wuyu Zygisk supports only packages matching $TARGET_PACKAGE_PREFIX*" >&2
     return 4
   fi
   [ "$enabled" = 0 ] || [ "$enabled" = 1 ] || return 2
@@ -449,7 +449,7 @@ run_logged_command() {
     log_event INFO "command=$wekit_command_name finish status=0"
   else
     log_event ERROR "command=$wekit_command_name finish status=$wekit_command_status"
-    printf 'WeKit command failed: %s (exit %s)\nFull log: %s\n' "$wekit_command_name" "$wekit_command_status" "$LOG_FILE" >&2
+    printf 'Wuyu command failed: %s (exit %s)\nFull log: %s\n' "$wekit_command_name" "$wekit_command_status" "$LOG_FILE" >&2
   fi
   return "$wekit_command_status"
 }

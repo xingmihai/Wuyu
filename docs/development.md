@@ -233,13 +233,13 @@ Zygisk 模块使用 standard APK payload, 支持 `arm64-v8a` 和 `armeabi-v7a`�
 模块 ZIP 输出到:
 
 ```none
-wekit-zygisk/release/WeKit-<versionCode>-git+<commit>-<debug|release>.zip
+wuyu-zygisk/release/Wuyu-<versionCode>-git+<commit>-<debug|release>.zip
 ```
 
 使用 `--save-symbols` 时, 符号包输出到:
 
 ```none
-wekit-zygisk/symbols/WeKit-<versionCode>-git+<commit>-<debug|release>-symbols.zip
+wuyu-zygisk/symbols/Wuyu-<versionCode>-git+<commit>-<debug|release>-symbols.zip
 ```
 
 ### Native 构建与清理
@@ -278,4 +278,4 @@ wekit-zygisk/symbols/WeKit-<versionCode>-git+<commit>-<debug|release>-symbols.zi
 重启设备。
 
 `--skip-build` 按 Zygisk profile 选择 release 或 debug ZIP, 再使用
-`wekit-zygisk/release/` 中修改时间最新的对应 ZIP。
+`wuyu-zygisk/release/` 中修改时间最新的对应 ZIP。

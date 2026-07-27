@@ -3801,14 +3801,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "wekit-zygisk"
-version = "0.1.0"
-dependencies = [
- "jni",
- "libc",
-]
-
-[[package]]
 name = "which"
 version = "4.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4012,6 +4004,14 @@ name = "writeable"
 version = "0.6.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ffae5123b2d3fc086436f8834ae3ab053a283cfac8fe0a0b8eaae044768a4c4"
+
+[[package]]
+name = "wuyu-zygisk"
+version = "0.1.0"
+dependencies = [
+ "jni",
+ "libc",
+]
 
 [[package]]
 name = "xtask"

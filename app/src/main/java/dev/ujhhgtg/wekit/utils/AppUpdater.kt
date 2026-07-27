@@ -72,7 +72,7 @@ private fun apkUrlForDevice(): String {
 
 /** Matches the release name emitted by the Zygisk packager. */
 private fun zygiskModuleFileName(info: UpdateInfo): String =
-    "WeKit-${info.versionCode}-${info.versionName}-release.zip"
+    "Wuyu-${info.versionCode}-${info.versionName}-release.zip"
 
 // ─── AppUpdater ───────────────────────────────────────────────────────────────
 
@@ -144,7 +144,7 @@ object AppUpdater {
             downloadUrl = "$BASE_URL/$fileName"
             mimeType = ZIP_MIME_TYPE
         } else {
-            fileName = "wekit-${info.versionName}.apk"
+            fileName = "wuyu-${info.versionName}.apk"
             downloadUrl = apkUrlForDevice()
             mimeType = APK_MIME_TYPE
         }
@@ -188,7 +188,7 @@ object AppUpdater {
         mimeType: String,
     ): Long {
         val request = DownloadManager.Request(url.toUri()).apply {
-            setTitle("WeKit 更新")
+            setTitle("Wuyu 更新")
             setDescription("正在下载更新...")
             setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)

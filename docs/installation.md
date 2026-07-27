@@ -2,7 +2,7 @@
 
 ## 下载
 
-本项目不会发布稳定版本, 请从以下渠道下载最新 CI 构建产物 (每夜版)。Xposed 模式请下载 APK, Zygisk 模式请下载 `wekit-zygisk` ZIP:
+本项目不会发布稳定版本, 请从以下渠道下载最新 CI 构建产物 (每夜版)。Xposed 模式请下载 APK, Zygisk 模式请下载 `wuyu-zygisk` ZIP:
 
 - [GitHub Actions](https://github.com/Ujhhgtg/WeKit/actions/workflows/ci.yml)
 - [Telegram 超级群组](https://t.me/+7j5dJ6g16B43OWVl)
@@ -29,7 +29,7 @@
 
 ### Root + Zygisk
 
-1. 下载 `wekit-zygisk` ZIP
+1. 下载 `wuyu-zygisk` ZIP
 2. 确保你的 Root 管理器中已启用任意 Zygisk 实现
 
     对于非 Magisk 用户, 请确保安装了任意 Zygisk 模块

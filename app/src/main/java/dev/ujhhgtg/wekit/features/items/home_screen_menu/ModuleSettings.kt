@@ -9,7 +9,7 @@ import dev.ujhhgtg.wekit.features.core.SwitchFeature
 import dev.ujhhgtg.wekit.ui.utils.ExtensionIcon
 import dev.ujhhgtg.wekit.utils.HookParam
 
-@Feature(name = "模块设置", categories = ["首页右上角菜单"], description = "在首页右上角菜单添加「WeKit」选项")
+@Feature(name = "模块设置", categories = ["首页右上角菜单"], description = "在首页右上角菜单添加「Wuyu」选项")
 object ModuleSettings : SwitchFeature(), WeHomeScreenPopupMenuApi.IMenuItemsProvider {
 
     override fun onEnable() {

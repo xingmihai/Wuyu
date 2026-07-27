@@ -45,6 +45,8 @@ dexmaker = "2.28.6"
 # noinspection UnusedVersionCatalogEntry
 namespace = "dev.ujhhgtg.wekit"
 # noinspection UnusedVersionCatalogEntry
+applicationId = "wuyu.yylx"
+# noinspection UnusedVersionCatalogEntry
 minSdk = "28"
 # noinspection UnusedVersionCatalogEntry
 targetSdk = "37"

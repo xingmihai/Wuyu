@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity() {
                     RESULT_CANCELED,
                     Intent().putExtra(
                         TelegramDatabaseImportContract.EXTRA_ERROR,
-                        "只允许从微信内的 WeKit 面板启动此操作",
+                        "只允许从微信内的 Wuyu 面板启动此操作",
                     ),
                 )
                 finish()
@@ -181,7 +181,7 @@ class MainActivity : ComponentActivity() {
             mutableStateOf(
                 ComponentName(
                     this,
-                    "${PackageNames.MODULE}.activity.MainActivityAlias"
+                    "${PackageNames.MODULE_ORIG}.activity.MainActivityAlias"
                 ).getEnabled(this)
             )
         }
@@ -272,7 +272,7 @@ class MainActivity : ComponentActivity() {
                                     showMenu = false
                                     val componentName = ComponentName(
                                         this@MainActivity,
-                                        "${PackageNames.MODULE}.activity.MainActivityAlias"
+                                        "${PackageNames.MODULE_ORIG}.activity.MainActivityAlias"
                                     )
                                     val newState = !isLauncherIconEnabled
                                     componentName.setEnabled(this@MainActivity, newState)
@@ -623,7 +623,7 @@ class MainActivity : ComponentActivity() {
                 LinkCard(
                     icon = GitHubIcon,
                     title = "GitHub",
-                    subtitle = "Ujhhgtg/WeKit",
+                    subtitle = "Wuyu",
                     onClick = { onUrlClick("https://github.com/Ujhhgtg/WeKit") }
                 )
                 LinkCard(
