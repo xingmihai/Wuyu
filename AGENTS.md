@@ -1,5 +1,20 @@
 # WeKit — Agent Guide
 
+## Branch and UI Policy
+
+- Before doing any work for any request about this project, first ask the user to choose the
+  operation target: (1) `wuyu-dev-wxui`, (2) `wuyu-dev-wekitui`, or (3) both. Do not inspect,
+  edit, build, test, or run Git operations for that request until the user answers.
+- `wuyu-dev-wxui` uses the current MicroX-style settings UI.
+- `wuyu-dev-wekitui` uses the original WeKit bottom-navigation settings UI; its UI baseline is
+  commit `48989acf` from before the MicroX-style settings work.
+- The former local `wuyu-dev` branch has been retired and split into these two branches. Ignore
+  local `master` and `dev` as development or integration targets unless the user explicitly
+  overrides this policy.
+- When the user asks to pull the latest changes from `github.com/Ujhhgtg/WeKit`, fetch that
+  repository's `dev` branch and merge it into the branch or branches selected above. Do not use
+  the upstream `master` branch for that update.
+
 ## Build
 
 ```bash
@@ -86,9 +101,19 @@
 ## Context you need
 
 - WeChat decompiled sources are physically stored at
-  `D:\WeKit-WeChat\sources\wechat_80{65,67,69,74,76}`. On this Windows machine,
-  `C:\Users\1\coding\wechat_80{65,67,69,74,76}` (`~/coding/wechat_80{...}`) are directory
-  junctions to those locations.
+  `D:\WeKit-WeChat\sources\wechat_80{46,49,54,56,58,62,63,65,67,69,74,76}`. On this Windows
+  machine, `C:\Users\1\coding\wechat_80{46,49,54,56,58,62,63,65,67,69,74,76}`
+  (`~/coding/wechat_80{...}`) are directory junctions to those locations.
+- The corresponding APKs and JADX logs are stored in `D:\WeKit-WeChat\downloads` as
+  `wechat_80xx.apk` and `jadx_80xx.log`. The APKs came from the latest matching version releases
+  in `DJB-Developer/wechat-android-history-versions`; verify them against each release's SHA-256
+  before reuse.
+- JADX 1.5.6 is installed at `D:\WeKit-WeChat\tools\jadx-1.5.6`. On this 16 GB Windows host,
+  decompile these large APKs one at a time with `JAVA_OPTS=-Xmx4g` and `jadx.bat -j 4 -d <out>
+  <apk>`; JADX's default 70% maximum heap previously exhausted native memory. A final
+  `finished with errors, count: N` means JADX completed with per-method decompilation errors;
+  confirm both `sources/` and `resources/` exist. A missing completion marker or JVM crash is a
+  failed run.
 - Decrypted WeChat main database: ./decrypted_wechat.db
 
 ## CI
