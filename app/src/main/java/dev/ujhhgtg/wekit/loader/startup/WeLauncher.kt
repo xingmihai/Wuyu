@@ -4,6 +4,7 @@ import android.content.Context
 import com.tencent.mm.boot.BuildConfig
 import dev.ujhhgtg.wekit.constants.PackageNames
 import dev.ujhhgtg.wekit.constants.Preferences
+import dev.ujhhgtg.wekit.constants.WeChatVersions
 import dev.ujhhgtg.wekit.dexkit.cache.DexCacheManager
 import dev.ujhhgtg.wekit.features.core.FeaturesLoader
 import dev.ujhhgtg.wekit.loader.utils.ActivityProxy
@@ -18,6 +19,15 @@ object WeLauncher {
 
     fun init(context: Context) {
         WeLogger.d(TAG, "loading in process name=${TargetProcesses.currentName}, type=${TargetProcesses.currentType}")
+
+        if (HostInfo.versionCode < WeChatVersions.MIN_SUPPORTED_VERSION_CODE) {
+            WeLogger.w(
+                TAG,
+                "unsupported WeChat version ${HostInfo.versionName} (${HostInfo.versionCode}); " +
+                        "minimum supported version is ${WeChatVersions.MIN_SUPPORTED_VERSION_NAME} " +
+                        "(${WeChatVersions.MIN_SUPPORTED_VERSION_CODE})"
+            )
+        }
 
         ParcelableFixer.init()
 
