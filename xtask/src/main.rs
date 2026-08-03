@@ -532,9 +532,78 @@ fn host_prebuilt_tag() -> Result<&'static str> {
 
 // ── Task: configure ────────────────────────────────────────────────────────────
 
+struct HostLlvm {
+    bin_dir: PathBuf,
+    resource_dir: PathBuf,
+}
+
+fn find_windows_host_llvm() -> Result<Option<HostLlvm>> {
+    if !cfg!(target_os = "windows") {
+        return Ok(None);
+    }
+
+    let mut candidates = Vec::new();
+    if let Some(path) = env::var_os("LIBCLANG_PATH") {
+        candidates.push(PathBuf::from(path));
+    }
+    if let Some(root) = env::var_os("SCOOP") {
+        candidates.push(PathBuf::from(root).join("apps/llvm/current/bin"));
+    }
+    if let Some(profile) = env::var_os("USERPROFILE") {
+        candidates.push(PathBuf::from(profile).join("scoop/apps/llvm/current/bin"));
+    }
+    if let Some(program_files) = env::var_os("ProgramFiles") {
+        candidates.push(PathBuf::from(program_files).join("LLVM/bin"));
+    }
+
+    for bin_dir in candidates {
+        let clang = bin_dir.join("clang.exe");
+        if !clang.is_file() || !bin_dir.join("libclang.dll").is_file() {
+            continue;
+        }
+        let output = Command::new(&clang)
+            .arg("--print-resource-dir")
+            .output()
+            .with_context(|| format!("failed to run {}", clang.display()))?;
+        if !output.status.success() {
+            continue;
+        }
+        let resource_dir = PathBuf::from(String::from_utf8_lossy(&output.stdout).trim());
+        if resource_dir.join("include/float.h").is_file() {
+            return Ok(Some(HostLlvm {
+                bin_dir,
+                resource_dir,
+            }));
+        }
+    }
+
+    bail!(
+        "LLVM with clang.exe and libclang.dll is required on Windows; install it with `scoop install llvm` or set LIBCLANG_PATH"
+    )
+}
+
+fn cargo_config_path(path: &Path) -> String {
+    path.to_string_lossy().replace('\\', "/")
+}
+
+fn bindgen_clang_args(spec: &AbiSpec, sysroot: &Path, resource_dir: &Path) -> String {
+    format!(
+        "--target={}{} --sysroot='{}' -isystem '{}/include'",
+        spec.clang_prefix,
+        MIN_SDK,
+        cargo_config_path(sysroot),
+        cargo_config_path(resource_dir),
+    )
+}
+
 fn task_configure() -> Result<()> {
     let root = workspace_root();
     let ndk_bin_dir = find_ndk_bin_dir(&root)?;
+    let ndk_sysroot = PathBuf::from(&ndk_bin_dir)
+        .parent()
+        .expect("NDK bin directory has no parent")
+        .join("sysroot");
+    let host_llvm = find_windows_host_llvm()?;
 
     // On Windows the NDK ships `.cmd` wrappers for the clang binaries.
     let ext = if cfg!(target_os = "windows") {
@@ -557,12 +626,26 @@ fn task_configure() -> Result<()> {
 
     // [env] section — CC/CXX/AR vars consumed by `cc-rs` and `bindgen`.
     out.push_str("[env]\n");
+    if let Some(llvm) = &host_llvm {
+        out.push_str(&format!(
+            "LIBCLANG_PATH = \"{}\"\n",
+            cargo_config_path(&llvm.bin_dir)
+        ));
+    }
     for spec in ABI_TABLE {
         let cc = format!("{ndk_bin_dir}/{}{MIN_SDK}-clang{ext}", spec.clang_prefix);
         let cxx = format!("{ndk_bin_dir}/{}{MIN_SDK}-clang++{ext}", spec.clang_prefix);
         out.push_str(&format!("CC_{k} = \"{cc}\"\n", k = spec.env_key));
         out.push_str(&format!("CXX_{k} = \"{cxx}\"\n", k = spec.env_key));
-        out.push_str(&format!("AR_{k} = \"{ar}\"\n\n", k = spec.env_key));
+        out.push_str(&format!("AR_{k} = \"{ar}\"\n", k = spec.env_key));
+        if let Some(llvm) = &host_llvm {
+            out.push_str(&format!(
+                "BINDGEN_EXTRA_CLANG_ARGS_{k} = \"{}\"\n",
+                bindgen_clang_args(spec, &ndk_sysroot, &llvm.resource_dir),
+                k = spec.env_key,
+            ));
+        }
+        out.push('\n');
     }
 
     let out = out.trim_end_matches('\n').to_owned() + "\n";
@@ -1552,7 +1635,7 @@ fn run_cargo(args: &[&str], cwd: &Path) -> Result<()> {
 
 fn run_gradlew(args: &[&str], cwd: &Path) -> Result<()> {
     let gradlew = if cfg!(target_os = "windows") {
-        "gradlew.bat"
+        r".\gradlew.bat"
     } else {
         "./gradlew"
     };

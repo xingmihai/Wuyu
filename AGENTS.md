@@ -20,6 +20,22 @@
 - `./x build --native-only` rebuilds just the native lib into `jniLibs/`
 - AGP 9, Gradle version catalog in `gradle/libs.versions.toml`
 
+### Windows build notes
+
+- Install LLVM through Scoop (`scoop install llvm`) and keep Git for Windows installed. Xtask
+  discovers Scoop's `clang.exe`/`libclang.dll`, uses Clang's resource headers plus the pinned NDK
+  sysroot for bindgen, and runs libvpx's Unix build through Git Bash with the NDK-bundled Make.
+  `LIBCLANG_PATH` and `GIT_BASH` can override automatic discovery when needed.
+- Use `cargo xtask build --release` (or the equivalent `./x build --release`). On Windows, xtask
+  invokes `.\gradlew.bat`; invoking a bare `gradlew.bat` is not reliably resolved from `current_dir`.
+- Keep the workspace `[patch.crates-io]` override and `libs/common/mp3lame-sys/` vendor patch. The
+  upstream `mp3lame-sys 0.1.11` selects its Windows host configuration while cross-compiling for
+  Android, whose fixed-width integer declarations conflict with the NDK headers. The local patch
+  uses `<stdint.h>` and restores required Autotools script permissions on Unix checkouts.
+- libvpx tool variables intentionally use NDK tool basenames with the toolchain directory on
+  `PATH`; this avoids Git Bash splitting compiler paths when the Android SDK/NDK path contains
+  spaces. Armv7 assembly also requires the explicit `-c` flag.
+
 ## Project Structure
 
 - `app/` — main Android module, entrypoints, hooks, UI, native Rust lib
@@ -69,7 +85,10 @@
 
 ## Context you need
 
-- WeChat decompiled sources: ~/coding/wechat_80{65,67,69,74,76}
+- WeChat decompiled sources are physically stored at
+  `D:\WeKit-WeChat\sources\wechat_80{65,67,69,74,76}`. On this Windows machine,
+  `C:\Users\1\coding\wechat_80{65,67,69,74,76}` (`~/coding/wechat_80{...}`) are directory
+  junctions to those locations.
 - Decrypted WeChat main database: ./decrypted_wechat.db
 
 ## CI

@@ -1,0 +1,3 @@
+libs/common/mp3lame-sys/** -whitespace
+libs/common/mp3lame-sys/lame-3.100/configure text eol=lf
+libs/common/mp3lame-sys/lame-3.100/install-sh text eol=lf

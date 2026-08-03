@@ -85,7 +85,9 @@ fn build_android_libvpx() -> PathBuf {
             .map(usize::from)
             .unwrap_or(2)
             .min(8);
-        let status = Command::new("make")
+        let cc = target_tool("CC", &env::var("TARGET").expect("TARGET is missing"));
+        let mut command = make_command(&cc);
+        let status = command
             .arg(format!("-j{jobs}"))
             .current_dir(&build)
             .status()
@@ -135,7 +137,18 @@ fn configure_android_libvpx(source: &Path, build: &Path) {
     let toolchain = cc
         .parent()
         .expect("Android compiler has no parent directory");
-    let status = Command::new(source.join("configure"))
+    let configure = source.join("configure");
+    let mut command = if cfg!(windows) {
+        let mut command = Command::new(find_git_bash());
+        command.arg(shell_path(&configure));
+        command
+    } else {
+        Command::new(&configure)
+    };
+    if cfg!(windows) {
+        command.env("PATH", windows_libvpx_path(toolchain));
+    }
+    let status = command
         .arg(format!("--target={vpx_target}"))
         .args([
             "--disable-examples",
@@ -152,17 +165,101 @@ fn configure_android_libvpx(source: &Path, build: &Path) {
             "--enable-pic",
             "--enable-small",
         ])
-        .env("CC", &cc)
-        .env("CXX", &cxx)
-        .env("LD", &cc)
-        .env("AR", &ar)
-        .env("AS", &cc)
-        .env("NM", toolchain.join("llvm-nm"))
-        .env("STRIP", toolchain.join("llvm-strip"))
+        .env("CC", shell_tool(&cc))
+        .env("CXX", shell_tool(&cxx))
+        .env("LD", shell_tool(&cc))
+        .env("AR", shell_tool(&ar))
+        .env("AS", format!("{} -c", shell_tool(&cc)))
+        .env("NM", shell_tool(&toolchain.join("llvm-nm")))
+        .env("STRIP", shell_tool(&toolchain.join("llvm-strip")))
         .current_dir(build)
         .status()
         .expect("failed to configure libvpx");
     assert!(status.success(), "failed to configure libvpx");
+}
+
+fn shell_path(path: &Path) -> String {
+    path.to_string_lossy().replace('\\', "/")
+}
+
+fn shell_tool(path: &Path) -> String {
+    if cfg!(windows) {
+        path.file_name()
+            .expect("tool path has no file name")
+            .to_string_lossy()
+            .into_owned()
+    } else {
+        shell_path(path)
+    }
+}
+
+fn find_git_bash() -> PathBuf {
+    if let Some(path) = env::var_os("GIT_BASH") {
+        let path = PathBuf::from(path);
+        if path.is_file() {
+            return path;
+        }
+    }
+
+    let output = Command::new("git")
+        .arg("--exec-path")
+        .output()
+        .expect("Git is required to locate Git Bash on Windows");
+    assert!(output.status.success(), "failed to locate Git Bash");
+    let exec_path = PathBuf::from(String::from_utf8_lossy(&output.stdout).trim());
+    let git_root = exec_path
+        .ancestors()
+        .nth(3)
+        .expect("unexpected Git exec path layout");
+    let bash = git_root.join("bin/bash.exe");
+    assert!(bash.is_file(), "Git Bash not found at {}", bash.display());
+    bash
+}
+
+fn make_command(cc: &Path) -> Command {
+    if !cfg!(windows) {
+        return Command::new(env::var_os("MAKE").unwrap_or_else(|| "make".into()));
+    }
+
+    let toolchain_dir = cc
+        .parent()
+        .expect("Android compiler has no parent directory");
+    let host = toolchain_dir
+        .parent()
+        .and_then(Path::file_name)
+        .expect("Android compiler has no NDK host directory");
+    let ndk_root = toolchain_dir
+        .ancestors()
+        .find(|path| path.file_name().is_some_and(|name| name == "toolchains"))
+        .and_then(Path::parent)
+        .expect("Android compiler is not inside an NDK toolchain");
+    let make = env::var_os("MAKE")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| ndk_root.join("prebuilt").join(host).join("bin/make.exe"));
+    if make.components().count() > 1 {
+        assert!(make.is_file(), "NDK Make not found at {}", make.display());
+    }
+
+    let bash = find_git_bash();
+    let mut command = Command::new(make);
+    command.env("SHELL", shell_path(&bash));
+    command.env("PATH", windows_libvpx_path(toolchain_dir));
+    command
+}
+
+fn windows_libvpx_path(toolchain_dir: &Path) -> std::ffi::OsString {
+    let bash = find_git_bash();
+    let git_root = bash
+        .parent()
+        .and_then(Path::parent)
+        .expect("unexpected Git Bash path layout");
+    let mut path = vec![
+        toolchain_dir.to_path_buf(),
+        git_root.join("usr/bin"),
+        git_root.join("bin"),
+    ];
+    path.extend(env::split_paths(&env::var_os("PATH").unwrap_or_default()));
+    env::join_paths(path).expect("failed to construct libvpx build PATH")
 }
 
 fn target_tool(prefix: &str, target: &str) -> PathBuf {

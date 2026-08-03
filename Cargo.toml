@@ -11,3 +11,8 @@ panic = "abort"
 
 [profile.release.package.wuyu-zygisk]
 strip = "none"
+
+[patch.crates-io]
+# mp3lame-sys 0.1.11 selects configMS.h from the Windows build host. Its GNU
+# integer macros conflict with the Android NDK's stdint.h during cross-builds.
+mp3lame-sys = { path = "libs/common/mp3lame-sys" }
