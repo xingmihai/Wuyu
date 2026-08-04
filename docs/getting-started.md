@@ -19,10 +19,10 @@ WeKit 是一个微信增强模块, 可以通过 Xposed、Zygisk 或免 Root 注�
 
 | 状态 | 版本 | 下载 |
 |------|------|------|
-| ❌ 不支持 | < 8.0.46 | N/A |
-| 🧪 初步适配 | 8.0.46 ~ 8.0.64 | 8.0.46–8.0.63 已完成本地逆向 |
+| ❌ 不支持 | < 8.0.65 | N/A |
 | 🔧 维护 | 8.0.65 ~ 8.0.68 | [8.0.65 官方](https://dldir1v6.qq.com/weixin/android/weixin8065android2960_0x28004137_arm64.apk) [8.0.66 官方](https://dldir1v6.qq.com/weixin/android/weixin8066android2980_0x28004234_arm64.apk) [8.0.67 官方](https://dldir1v6.qq.com/weixin/android/weixin8067android3000_0x28004332_arm64.apk) [8.0.68 官方](https://dldir1v6.qq.com/weixin/android/weixin8068android3020_0x28004434_arm64.apk) |
 | ✅ 支持 | 8.0.69 ~ 8.0.76 | [8.0.69 官方](https://dldir1v6.qq.com/weixin/android/weixin8069android3040_0x2800455a_arm64.apk) [8.0.70 官方](https://dldir1v6.qq.com/weixin/android/weixin8070android3060_0x28004634_arm64_1.apk) [8.0.71 官方](https://dldir1v6.qq.com/weixin/android/weixin8071android3080_0x28004734_arm64.apk) [8.0.72 官方](https://dldir1v6.qq.com/weixin/android/weixin8072android3100_0x28004835_arm64.apk) [8.0.74 官方](https://dldir1v6.qq.com/weixin/android/weixin8074android3120_0x28004a36_arm64.apk) [8.0.76 官方](https://dldir1v6.qq.com/weixin/android/weixin8076android3120_0x28004c10_arm64.apk) |
+| 🧪 初步适配 | N/A | N/A |
 
 #### 国际版 (Google Play)
 
@@ -40,8 +40,8 @@ WeKit 是一个微信增强模块, 可以通过 Xposed、Zygisk 或免 Root 注�
 | 🧪 初步适配 | 正在适配该版本, 模块未在该版本上充分测试, 新功能与修复会在该版本上测试, 原有功能可能失效, 如遇问题请及时反馈, 优先级较高 |
 | 🗑️ 废弃 | 曾适配过该版本, 但因故放弃, 不再维护 |
 
-> 模块最初针对国内版 8.0.65 开发; 当前最低适配基线已扩展到 8.0.46, 小于该版本即为「不支持」。
-> 若未来因特殊原因放弃对某些 >= 8.0.46 版本的适配, 即为「废弃」。
+> 模块开始开发时针对的版本为国内版 8.0.65, 小于该版本即为「不支持」, 且若无特殊情况不会尝试适配。
+> 若未来因特殊原因放弃对某些 >= 8.0.65 版本的适配, 即为「废弃」。
 
 ## 功能概述
 

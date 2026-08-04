@@ -80,7 +80,7 @@
 
 - Package namespace: `dev.ujhhgtg.wekit`
 - Min SDK 28, target SDK 37, compile SDK 37
-- Target: WeChat `com.tencent.mm`, versions 8.0.46–8.0.76. Current host info in `HostInfo`
+- Target: WeChat `com.tencent.mm`, versions 8.0.65–8.0.76. Current host info in `HostInfo`
 - Process targeting via `TargetProcesses`: override `startup()` to check
   `TargetProcesses.isInMain` / `TargetProcesses.currentType`. Default: main process only.
 - No unit tests — manual testing on real WeChat only
@@ -100,12 +100,10 @@
 
 ## Context you need
 
-- On this Windows machine, the physical JADX output directories are
-  `D:\WeKit-WeChat\sources\wechat_8046`, `wechat_8049`, `wechat_8054`, `wechat_8056`,
-  `wechat_8058`, `wechat_8062`, `wechat_8063`, `wechat_8065`, `wechat_8067`, `wechat_8069`,
-  `wechat_8074`, and `wechat_8076`. The corresponding source trees are exposed through
-  directory junctions at `C:\Users\1\coding\wechat_8046` through `wechat_8076` (for the
-  same listed versions), which resolve to `D:\WeKit-WeChat\sources`.
+- WeChat decompiled sources are physically stored at
+  `D:\WeKit-WeChat\sources\wechat_80{46,49,54,56,58,62,63,65,67,69,74,76}`. On this Windows
+  machine, `C:\Users\1\coding\wechat_80{46,49,54,56,58,62,63,65,67,69,74,76}`
+  (`~/coding/wechat_80{...}`) are directory junctions to those locations.
 - The corresponding APKs and JADX logs are stored in `D:\WeKit-WeChat\downloads` as
   `wechat_80xx.apk` and `jadx_80xx.log`. The APKs came from the latest matching version releases
   in `DJB-Developer/wechat-android-history-versions`; verify them against each release's SHA-256

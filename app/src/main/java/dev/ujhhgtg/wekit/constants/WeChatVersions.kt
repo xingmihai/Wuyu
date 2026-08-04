@@ -1,7 +1,6 @@
 package dev.ujhhgtg.wekit.constants
 
 object WeChatVersions {
-    const val MM_8_0_76 = 3141
     const val MM_8_0_72 = 3100
     const val MM_8_0_71 = 3080
     const val MM_8_0_70 = 3060
@@ -18,14 +17,7 @@ object WeChatVersions {
     const val MM_8_0_58 = 2840
     const val MM_8_0_57 = 2820
     const val MM_8_0_56 = 2800
-    const val MM_8_0_54 = 2760
     const val MM_8_0_49 = 2600
     const val MM_8_0_48_PLAY = 2583
-    const val MM_8_0_46 = 2540
     const val MM_8_0_43 = 2480
-
-    const val MIN_SUPPORTED_VERSION_NAME = "8.0.46"
-    const val MIN_SUPPORTED_VERSION_CODE = MM_8_0_46
-    const val MAX_SUPPORTED_VERSION_NAME = "8.0.76"
-    const val MAX_SUPPORTED_VERSION_CODE = MM_8_0_76
 }
