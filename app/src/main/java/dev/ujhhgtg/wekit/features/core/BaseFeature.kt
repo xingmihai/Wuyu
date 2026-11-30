@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import dev.ujhhgtg.reflekt.reflected.BaseReflectedMethod
 import dev.ujhhgtg.reflekt.reflected.ReflectedConstructor
 import dev.ujhhgtg.reflekt.reflekt
+import dev.ujhhgtg.wekit.dexkit.compat.DexCompat
 import dev.ujhhgtg.wekit.dexkit.dsl.BaseDexDelegate
 import dev.ujhhgtg.wekit.dexkit.dsl.DexConstructorDelegate
 import dev.ujhhgtg.wekit.dexkit.dsl.DexMethodDelegate
@@ -79,7 +80,10 @@ abstract class BaseFeature {
     }
 
     internal fun resolveInlineDex(dexKit: DexKitBridge) {
-        dexDelegates.forEach { it.findInline(dexKit) }
+        dexDelegates.forEach { delegate ->
+            if (DexCompat.apply(delegate)) return@forEach
+            delegate.findInline(dexKit)
+        }
     }
 
     internal val unhooks = mutableListOf<HookHandle>()
