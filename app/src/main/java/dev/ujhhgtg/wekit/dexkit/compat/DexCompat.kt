@@ -31,6 +31,10 @@ object DexCompat {
         // 8.0.49 里 ChattingDataAdapterV3 被混淆为 i0；只有一个方法同时引用
         // "MicroMsg.ChattingDataAdapterV3" 与 "[handleMsgChange] isLockNotify:"
         "WeMessageApi:classChattingDataAdapter" to "com.tencent.mm.ui.chatting.adapter.i0",
+        // 8.0.49 里 NetSceneSendPat 混淆为 dy2/b；4 参构造 (Pair,String,String,int)，
+        // 且只有它引用 "MicroMsg.NetSceneSendPat"
+        "WeMessageApi:ctorNetSceneSendPat" to
+                "Ldy2/b;-><init>(Landroid/util/Pair;Ljava/lang/String;Ljava/lang/String;I)V",
     )
 
     fun enabled(): Boolean = HostInfo.versionCode <= MM_8_0_49
