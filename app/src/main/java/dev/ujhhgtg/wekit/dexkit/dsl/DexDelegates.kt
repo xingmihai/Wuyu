@@ -65,7 +65,7 @@ class DexClassDelegate internal constructor(
                 error("Class resolution has failed: $key")
             if (cachedClass == null && descriptorString != null)
                 cachedClass = descriptorString!!.toClassOrNull()
-            return cachedClass ?: error("Class not found for key: $key")
+            return cachedClass ?: error("Class not found for key: $key, resolved: $descriptorString")
         }
 
     @Suppress("NOTHING_TO_INLINE")

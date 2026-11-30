@@ -2,6 +2,7 @@ package dev.ujhhgtg.wekit.dexkit.compat
 
 import dev.ujhhgtg.wekit.constants.WeChatVersions
 import dev.ujhhgtg.wekit.dexkit.dsl.BaseDexDelegate
+import dev.ujhhgtg.wekit.dexkit.dsl.DexClassDelegate
 import dev.ujhhgtg.wekit.utils.HostInfo
 import dev.ujhhgtg.wekit.utils.WeLogger
 
@@ -44,6 +45,11 @@ object DexCompat {
         val descriptor = DESCRIPTORS[delegate.key] ?: return false
         return try {
             delegate.loadDescriptor(descriptor)
+            // 类还要确认在宿主里真的能加载：DexKit 读的是 APK，宿主可能还没把对应 dex 装进 ClassLoader
+            if (delegate is DexClassDelegate && runCatching { delegate.clazz }.isFailure) {
+                WeLogger.w("DexCompat", "${delegate.key} -> $descriptor 无法加载, 回退 DexKit")
+                return false
+            }
             WeLogger.d("DexCompat", "loaded ${delegate.key} from compat table")
             true
         } catch (e: Exception) {
