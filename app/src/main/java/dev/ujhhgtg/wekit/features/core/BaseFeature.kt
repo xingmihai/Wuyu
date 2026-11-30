@@ -80,9 +80,21 @@ abstract class BaseFeature {
     }
 
     internal fun resolveInlineDex(dexKit: DexKitBridge) {
+        // 一次把整组委托都过一遍：单个失败不再中断后面的委托，
+        // 这样报告里能一次拿到该 item 的全部缺失项，而不是每构建一次只暴露一个。
+        val failures = mutableListOf<String>()
         dexDelegates.forEach { delegate ->
             if (DexCompat.apply(delegate)) return@forEach
-            delegate.findInline(dexKit)
+            try {
+                delegate.findInline(dexKit)
+            } catch (e: Throwable) {
+                failures += "${delegate.key}: ${e.message ?: e.javaClass.simpleName}"
+            }
+        }
+        if (failures.isNotEmpty()) {
+            throw IllegalStateException(
+                "DexKit: ${failures.size} delegate(s) unresolved:\n" + failures.joinToString("\n")
+            )
         }
     }
 
