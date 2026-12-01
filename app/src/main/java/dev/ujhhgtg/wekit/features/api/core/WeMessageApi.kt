@@ -283,7 +283,7 @@ object WeMessageApi : ApiFeature(), IResolveDex {
     // -------------------------------------------------------------------------------------
     // 语音发送组件
     // -------------------------------------------------------------------------------------
-    private val classVoiceParams by dexClass {
+    private val classVoiceParams by dexClass(allowFailure = true) {
         matcher {
             usingEqStrings("toUserName", "fileName", "send_voice_msg")
         }
@@ -361,7 +361,7 @@ object WeMessageApi : ApiFeature(), IResolveDex {
 
     private val classVoiceServiceInterface by dexClass()
 
-    private val classVoiceServiceImpl by dexClass {
+    private val classVoiceServiceImpl by dexClass(allowFailure = true) {
         matcher {
             usingEqStrings(
                 "MicroMsg.VoiceMsgAsyncSendFSC",
@@ -1027,10 +1027,14 @@ object WeMessageApi : ApiFeature(), IResolveDex {
             }.self
         }
 
-        classVoiceParams.reflekt().apply {
-            val intFields = fields { type = Int::class }
-            voiceDurationField = intFields[0].self
-            voiceOffsetField = intFields[1].self
+        // 8.0.49 没有对应的语音参数类（send_voice_msg 等锚点都不存在），
+        // 语音发送的调用代码本来就是注释掉的，这里失败不影响其他能力。
+        runCatching {
+            classVoiceParams.reflekt().apply {
+                val intFields = fields { type = Int::class }
+                voiceDurationField = intFields[0].self
+                voiceOffsetField = intFields[1].self
+            }
         }
     }
 
