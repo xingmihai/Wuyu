@@ -170,7 +170,12 @@ fun DexResolver(
 
                 progressChannel.close()
 
-                val retriedByName = retried.associateBy { it.displayName }
+                val retriedByName: Map<String, ScanResult> = retried.map { r ->
+                    when (r) {
+                        is ScanResult.Success -> r.displayName to r
+                        is ScanResult.Failed -> r.displayName to r
+                    }
+                }.toMap()
                 val finalResults = results.map { r ->
                     if (r is ScanResult.Failed) retriedByName[r.displayName] ?: r else r
                 }
