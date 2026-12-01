@@ -149,9 +149,32 @@ fun DexResolver(
                         .toList()
                 }
 
+                // 第二轮：第一轮失败的项里，有一部分只是依赖的其他 item 还没解析完
+                // （并发扫描 + 首次解析时没有缓存），补扫一次就能成功。
+                val failedNames = results.filterIsInstance<ScanResult.Failed>()
+                    .map { it.displayName }.toSet()
+                val retryItems = if (failedNames.isEmpty()) emptyList() else
+                    outdatedItems.filter { it is BaseFeature && it.displayName in failedNames }
+
+                val retried = if (retryItems.isEmpty()) emptyList() else withDexKitSuspending { dexKit ->
+                    retryItems.asFlow()
+                        .map { item ->
+                            async(Dispatchers.IO) {
+                                scanItem(item, dexKit, progressChannel)
+                            }
+                        }
+                        .buffer(4)
+                        .map { it.await() }
+                        .toList()
+                }
+
                 progressChannel.close()
 
-                val failed = results.filterIsInstance<ScanResult.Failed>()
+                val retriedByName = retried.associateBy { it.displayName }
+                val finalResults = results.map { r ->
+                    if (r is ScanResult.Failed) retriedByName[r.displayName] ?: r else r
+                }
+                val failed = finalResults.filterIsInstance<ScanResult.Failed>()
                 phase = DialogPhase.Done(failed)
             } catch (e: Exception) {
                 WeLogger.e(TAG, "scanning failed", e)
