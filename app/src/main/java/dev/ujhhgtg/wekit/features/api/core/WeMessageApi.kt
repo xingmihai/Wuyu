@@ -533,10 +533,12 @@ object WeMessageApi : ApiFeature(), IResolveDex {
             }
         }
 
-        val targetInterface = classVoiceServiceImpl.clazz.interfaces.first {
-            !it.isBuiltin && !it.name.startsWith("ki0.")
+        runCatching {
+            val targetInterface = classVoiceServiceImpl.clazz.interfaces.first {
+                !it.isBuiltin && !it.name.startsWith("ki0.")
+            }
+            classVoiceServiceInterface.setDescriptor(targetInterface.name)
         }
-        classVoiceServiceInterface.setDescriptor(targetInterface.name)
     }
 
     fun convertMsgInfoInstanceFromContentValues(contentValues: ContentValues): Any {
