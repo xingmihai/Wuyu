@@ -474,17 +474,21 @@ object WeMessageApi : ApiFeature(), IResolveDex {
             }
         }
 
-        methodImageSendEntry.find(dexKit) {
-            matcher {
-                declaredClass(classImageSender.clazz)
-                modifiers = Modifier.PUBLIC or Modifier.STATIC or Modifier.FINAL
-                paramCount(4, 5)
-                usingEqStrings("send_mid_size", "send_hevc_mid_size")
+        // 8.0.49 里没有 MsgImgSyncSendFSC 这个锚点（图片上传链路写法不同），
+        // classImageSender 会是占位类；这里失败只影响发图，不影响其余能力。
+        runCatching {
+            methodImageSendEntry.find(dexKit) {
+                matcher {
+                    declaredClass(classImageSender.clazz)
+                    modifiers = Modifier.PUBLIC or Modifier.STATIC or Modifier.FINAL
+                    paramCount(4, 5)
+                    usingEqStrings("send_mid_size", "send_hevc_mid_size")
+                }
             }
-        }
 
-        val taskClassName = methodImageSendEntry.method.parameterTypes[1]
-        classImageTask.setDescriptor(taskClassName.name)
+            val taskClassName = methodImageSendEntry.method.parameterTypes[1]
+            classImageTask.setDescriptor(taskClassName.name)
+        }
 
         if (HostInfo.versionCode >= WeChatVersions.MM_8_0_67 && !HostInfo.isHostGooglePlay ||
             HostInfo.versionCode >= WeChatVersions.MM_8_0_66_PLAY && HostInfo.isHostGooglePlay
